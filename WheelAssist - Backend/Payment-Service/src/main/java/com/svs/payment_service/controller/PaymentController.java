@@ -32,4 +32,13 @@ public class PaymentController {
     public ResponseEntity<PaymentResponseDTO> verifyPayment(@Valid @RequestBody PaymentVerifyDTO dto) {
         return ResponseEntity.ok(paymentService.verifyAndRecordPayment(dto));
     }
+
+    // Internal-only: called by WheelAssist-Service when cascade-deleting
+    // a work order / vehicle / user that has payments in paymentdb.
+    // Protected by InternalApiKeyFilter (requires X-Internal-Api-Key header).
+    @DeleteMapping("/internal/payments/by-invoice/{invoiceId}")
+    public ResponseEntity<Void> deleteByInvoiceId(@PathVariable Long invoiceId) {
+        paymentService.deleteByInvoiceId(invoiceId);
+        return ResponseEntity.noContent().build();
+    }
 }

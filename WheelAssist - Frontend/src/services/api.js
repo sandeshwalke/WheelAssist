@@ -62,10 +62,20 @@ export const authApi = {
     method: 'POST',
     body: JSON.stringify(credentials),
   }),
-  
+
   register: (userData) => request('/users/register', {
     method: 'POST',
     body: JSON.stringify(userData),
+  }),
+
+  forgotPassword: (email) => request('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  }),
+
+  resetPassword: (token, newPassword) => request('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, newPassword }),
   }),
 };
 

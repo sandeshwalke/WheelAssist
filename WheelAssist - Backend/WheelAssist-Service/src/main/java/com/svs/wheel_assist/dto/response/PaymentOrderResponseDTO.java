@@ -1,13 +1,7 @@
 package com.svs.wheel_assist.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
-// Returned after creating a Razorpay order -- the frontend uses
-// these fields to open the Razorpay checkout popup
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,7 +10,7 @@ import lombok.Setter;
 public class PaymentOrderResponseDTO {
 
     private String razorpayOrderId;
-    private String razorpayKeyId; // public key, safe to send to frontend
+    private String razorpayKeyId;
     private Long amountInPaise;
     private String currency;
     private Long invoiceId;

@@ -6,10 +6,10 @@ import com.svs.wheel_assist.entity.User;
 import com.svs.wheel_assist.entity.Vehicle;
 import com.svs.wheel_assist.entity.WorkOrder;
 import com.svs.wheel_assist.enums.Role;
+import com.svs.wheel_assist.client.PaymentServiceClient;
 import com.svs.wheel_assist.repo.InvoiceRepository;
 import com.svs.wheel_assist.repo.JobCardRepository;
 import com.svs.wheel_assist.repo.PartRepository;
-import com.svs.wheel_assist.repo.PaymentRepository;
 import com.svs.wheel_assist.repo.UserRepository;
 import com.svs.wheel_assist.repo.VehicleRepository;
 import com.svs.wheel_assist.repo.WorkorderRepository;
@@ -35,7 +35,7 @@ public class VehicleServiceImpl implements VehicleService {
     private final JobCardRepository jobCardRepository;
     private final PartRepository partRepository;
     private final InvoiceRepository invoiceRepository;
-    private final PaymentRepository paymentRepository;
+    private final PaymentServiceClient paymentServiceClient;
 
     @Override
     @Transactional
@@ -147,7 +147,7 @@ public class VehicleServiceImpl implements VehicleService {
         for (WorkOrder wo : workOrders) {
             jobCardRepository.findByWorkorderWorkorderId(wo.getWorkorderId()).ifPresent(jobCard -> {
                 invoiceRepository.findByJobCardJobId(jobCard.getJobId()).ifPresent(invoice -> {
-                    paymentRepository.deleteAll(paymentRepository.findByInvoiceInvoiceId(invoice.getInvoiceId()));
+                    paymentServiceClient.deleteByInvoiceId(invoice.getInvoiceId());
                     invoiceRepository.delete(invoice);
                 });
                 partRepository.deleteAll(partRepository.findByJobCardJobId(jobCard.getJobId()));

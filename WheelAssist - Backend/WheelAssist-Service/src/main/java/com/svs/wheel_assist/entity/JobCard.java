@@ -23,7 +23,7 @@ public class JobCard {
     @Column(name = "job_id")
     private Long jobId;
 
-    // 1:1 with Workorder -- one job card per workorder
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "workorder_id", nullable = false, unique = true)
     private WorkOrder workorder;

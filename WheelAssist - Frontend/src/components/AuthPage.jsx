@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Wrench, LogIn, UserPlus, Shield, Wrench as MechanicIcon, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Wrench, LogIn, UserPlus, Shield, Wrench as MechanicIcon, CheckCircle2, AlertCircle, KeyRound, MailCheck, Lock } from 'lucide-react';
 import { authApi } from '../services/api';
 
 export default function AuthPage({ onLoginSuccess }) {
-  // 'login' or 'register'
+  // 'login' | 'register' | 'forgot' | 'reset'
   const [mode, setMode] = useState('login');
 
   // Login form state
@@ -19,10 +19,24 @@ export default function AuthPage({ onLoginSuccess }) {
   const [regExperience, setRegExperience] = useState('');
   const [regSpecialization, setRegSpecialization] = useState('');
 
+  // Forgot password state
+  const [forgotEmail, setForgotEmail] = useState('');
+
+  // Reset password state
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+
   // UI state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  const switchMode = (newMode) => {
+    setError('');
+    setSuccessMsg('');
+    setMode(newMode);
+  };
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
@@ -73,6 +87,54 @@ export default function AuthPage({ onLoginSuccess }) {
     }
   };
 
+  const handleForgotPasswordSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+    setLoading(true);
+    try {
+      await authApi.forgotPassword(forgotEmail);
+      setSuccessMsg('If that email is registered, you will receive a 6-digit OTP shortly. Check your inbox (and spam folder).');
+      // Pre-fill the email so user can move to reset step
+      setMode('reset');
+      setResetOtp('');
+      setResetNewPassword('');
+      setResetConfirmPassword('');
+    } catch (err) {
+      setError(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPasswordSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+
+    if (resetNewPassword !== resetConfirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    if (resetNewPassword.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await authApi.resetPassword(resetOtp, resetNewPassword);
+      setSuccessMsg('Password reset successfully! Please log in with your new password.');
+      setMode('login');
+      setLoginEmail(forgotEmail);
+      setLoginPassword('');
+    } catch (err) {
+      setError(err.message || 'Invalid or expired OTP. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div style={{
       minHeight: '100vh',
@@ -116,7 +178,7 @@ export default function AuthPage({ onLoginSuccess }) {
             Wheel<span style={{ color: '#FF5722' }}>Assist</span>
           </h1>
           <p style={{ color: '#9CA3AF', fontSize: '0.875rem', marginTop: '0.25rem' }}>
-            Automotive Repair & Workorder Platform
+            Automotive Repair &amp; Workorder Platform
           </p>
         </div>
 
@@ -136,12 +198,12 @@ export default function AuthPage({ onLoginSuccess }) {
             </div>
           )}
 
-          {/* MODE 1: LOGIN FORM (Shown ONLY when mode === 'login') */}
+          {/* MODE 1: LOGIN FORM */}
           {mode === 'login' && (
             <div>
               <div style={{ marginBottom: '1.25rem', textAlign: 'center' }}>
                 <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#111827' }}>Welcome Back</h2>
-                <p style={{ fontSize: '0.85rem', color: '#6B7280' }}>Log in to manage your vehicles & work orders</p>
+                <p style={{ fontSize: '0.85rem', color: '#6B7280' }}>Log in to manage your vehicles &amp; work orders</p>
               </div>
 
               <form onSubmit={handleLoginSubmit}>
@@ -158,7 +220,29 @@ export default function AuthPage({ onLoginSuccess }) {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Password</label>
+                  <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>Password</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForgotEmail(loginEmail);
+                        switchMode('forgot');
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        color: '#FF5722',
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        padding: 0,
+                        textDecoration: 'underline',
+                        textUnderlineOffset: '2px'
+                      }}
+                    >
+                      Forgot Password?
+                    </button>
+                  </label>
                   <input
                     type="password"
                     className="form-input"
@@ -180,7 +264,6 @@ export default function AuthPage({ onLoginSuccess }) {
                 </button>
               </form>
 
-              {/* ONLY Registration Toggle Button is visible here */}
               <div style={{
                 marginTop: '1.75rem',
                 paddingTop: '1.25rem',
@@ -194,11 +277,7 @@ export default function AuthPage({ onLoginSuccess }) {
                   type="button"
                   className="btn-secondary"
                   style={{ width: '100%', borderColor: '#FF5722', color: '#FF5722' }}
-                  onClick={() => {
-                    setError('');
-                    setSuccessMsg('');
-                    setMode('register');
-                  }}
+                  onClick={() => switchMode('register')}
                 >
                   <UserPlus size={18} />
                   <span>Create New Account</span>
@@ -207,7 +286,7 @@ export default function AuthPage({ onLoginSuccess }) {
             </div>
           )}
 
-          {/* MODE 2: REGISTRATION FORM (Shown ONLY when mode === 'register', Login hides completely) */}
+          {/* MODE 2: REGISTRATION FORM */}
           {mode === 'register' && (
             <div>
               <div style={{ marginBottom: '1.25rem', textAlign: 'center' }}>
@@ -361,7 +440,6 @@ export default function AuthPage({ onLoginSuccess }) {
                 </button>
               </form>
 
-              {/* ONLY Login Toggle Button is visible here */}
               <div style={{
                 marginTop: '1.75rem',
                 paddingTop: '1.25rem',
@@ -375,15 +453,225 @@ export default function AuthPage({ onLoginSuccess }) {
                   type="button"
                   className="btn-secondary"
                   style={{ width: '100%', borderColor: '#111827', color: '#111827' }}
-                  onClick={() => {
-                    setError('');
-                    setSuccessMsg('');
-                    setMode('login');
-                  }}
+                  onClick={() => switchMode('login')}
                 >
                   <LogIn size={18} />
                   <span>Back to Login</span>
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* MODE 3: FORGOT PASSWORD — enter email, receive OTP */}
+          {mode === 'forgot' && (
+            <div>
+              <div style={{ marginBottom: '1.25rem', textAlign: 'center' }}>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: '#FFF3E0',
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '14px',
+                  marginBottom: '0.75rem',
+                  border: '2px solid #FFCCBC'
+                }}>
+                  <MailCheck size={26} color="#FF5722" />
+                </div>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#111827' }}>Forgot Password?</h2>
+                <p style={{ fontSize: '0.85rem', color: '#6B7280', maxWidth: '320px', margin: '0 auto' }}>
+                  Enter your registered email address and we'll send you a 6-digit OTP to reset your password.
+                </p>
+              </div>
+
+              <form onSubmit={handleForgotPasswordSubmit}>
+                <div className="form-group">
+                  <label className="form-label">Registered Email Address</label>
+                  <input
+                    type="email"
+                    className="form-input"
+                    placeholder="name@example.com"
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  style={{ width: '100%', marginTop: '0.5rem', padding: '0.85rem' }}
+                  disabled={loading}
+                >
+                  <KeyRound size={18} />
+                  <span>{loading ? 'Sending OTP...' : 'Send Reset OTP'}</span>
+                </button>
+              </form>
+
+              {/* Already have OTP */}
+              <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#FF5722',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                    textUnderlineOffset: '2px'
+                  }}
+                  onClick={() => switchMode('reset')}
+                >
+                  Already have an OTP? Enter it here
+                </button>
+              </div>
+
+              <div style={{
+                marginTop: '1.25rem',
+                paddingTop: '1.25rem',
+                borderTop: '1px solid #E5E7EB',
+                textAlign: 'center'
+              }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ width: '100%', borderColor: '#111827', color: '#111827' }}
+                  onClick={() => switchMode('login')}
+                >
+                  <LogIn size={18} />
+                  <span>Back to Login</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* MODE 4: RESET PASSWORD — enter OTP + new password */}
+          {mode === 'reset' && (
+            <div>
+              <div style={{ marginBottom: '1.25rem', textAlign: 'center' }}>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: '#FFF3E0',
+                  width: '52px',
+                  height: '52px',
+                  borderRadius: '14px',
+                  marginBottom: '0.75rem',
+                  border: '2px solid #FFCCBC'
+                }}>
+                  <Lock size={26} color="#FF5722" />
+                </div>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#111827' }}>Set New Password</h2>
+                <p style={{ fontSize: '0.85rem', color: '#6B7280', maxWidth: '320px', margin: '0 auto' }}>
+                  Enter the 6-digit OTP sent to your email, then choose a new password.
+                </p>
+              </div>
+
+              <form onSubmit={handleResetPasswordSubmit}>
+                <div className="form-group">
+                  <label className="form-label">6-Digit OTP</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="e.g. 847291"
+                    value={resetOtp}
+                    onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    maxLength={6}
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    title="6-digit OTP"
+                    required
+                    style={{ letterSpacing: '0.35em', fontSize: '1.25rem', textAlign: 'center', fontWeight: 700 }}
+                  />
+                  <p style={{ fontSize: '0.75rem', color: '#9CA3AF', marginTop: '0.35rem' }}>
+                    OTP is valid for 15 minutes. Check spam if not in inbox.
+                  </p>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">New Password (min 6 chars)</label>
+                  <input
+                    type="password"
+                    className="form-input"
+                    placeholder="••••••••"
+                    value={resetNewPassword}
+                    onChange={(e) => setResetNewPassword(e.target.value)}
+                    minLength={6}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Confirm New Password</label>
+                  <input
+                    type="password"
+                    className="form-input"
+                    placeholder="••••••••"
+                    value={resetConfirmPassword}
+                    onChange={(e) => setResetConfirmPassword(e.target.value)}
+                    minLength={6}
+                    required
+                    style={{
+                      borderColor: resetConfirmPassword && resetNewPassword !== resetConfirmPassword ? '#EF4444' : undefined
+                    }}
+                  />
+                  {resetConfirmPassword && resetNewPassword !== resetConfirmPassword && (
+                    <p style={{ fontSize: '0.75rem', color: '#EF4444', marginTop: '0.35rem' }}>
+                      Passwords do not match.
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  style={{ width: '100%', marginTop: '0.5rem', padding: '0.85rem' }}
+                  disabled={loading}
+                >
+                  <Lock size={18} />
+                  <span>{loading ? 'Resetting Password...' : 'Reset Password'}</span>
+                </button>
+              </form>
+
+              <div style={{
+                marginTop: '1rem',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.5rem'
+              }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: '#FF5722',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                    textUnderlineOffset: '2px'
+                  }}
+                  onClick={() => switchMode('forgot')}
+                >
+                  Didn't receive OTP? Request a new one
+                </button>
+
+                <div style={{ paddingTop: '0.75rem', borderTop: '1px solid #E5E7EB' }}>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    style={{ width: '100%', borderColor: '#111827', color: '#111827' }}
+                    onClick={() => switchMode('login')}
+                  >
+                    <LogIn size={18} />
+                    <span>Back to Login</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}

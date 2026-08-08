@@ -18,7 +18,7 @@ public class PartController {
 
     private final PartService partService;
 
-    // Adds one part at a time -- matches "parts table starts empty,
+
     // mechanic adds parts one by one" from the original requirement
     @PostMapping("/jobcard/{jobId}/add")
     public ResponseEntity<PartResponseDTO> addPart(

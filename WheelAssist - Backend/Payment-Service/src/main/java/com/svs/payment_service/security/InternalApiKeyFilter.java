@@ -23,9 +23,12 @@ public class InternalApiKeyFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        // Only lock down the internal endpoint -- let everything else
-        // (like /verify) pass through this filter untouched.
-        if ("/api/payments/create-order".equals(request.getRequestURI())) {
+        // Lock down create-order (called by wheel-assist before opening Razorpay
+        // popup) and all /internal/** routes (e.g. cascade-delete by invoiceId).
+        boolean isProtected = "/api/payments/create-order".equals(request.getRequestURI())
+                || request.getRequestURI().startsWith("/internal/");
+
+        if (isProtected) {
             String providedKey = request.getHeader(HEADER_NAME);
 
             if (providedKey == null || !providedKey.equals(expectedApiKey)) {

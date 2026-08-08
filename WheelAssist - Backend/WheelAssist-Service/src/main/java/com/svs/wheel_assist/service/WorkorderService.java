@@ -18,19 +18,15 @@ public interface WorkorderService {
     List<WorkorderResponseDTO> getUnassignedWorkorders();
 
     // userId is checked against the caller's own identity unless
-    // the caller is a MECHANIC
     List<WorkorderResponseDTO> getWorkordersByUser(Long userId);
 
     // mechanicId is checked against the caller's own mechanic
-    // profile -- a mechanic cannot view another mechanic's queue
     List<WorkorderResponseDTO> getWorkordersByMechanic(Long mechanicId);
 
-    // No DTO -- the assigning mechanic is taken from the JWT, not
-    // a request body
+    // No DTO -- the assigning mechanic is taken from the JWT, not a request body
     WorkorderResponseDTO assignToSelf(Long workorderId);
 
-    // Only the mechanic already assigned to this workorder may
-    // progress its status
+    // Only the mechanic already assigned to this workorder may progress its status
     WorkorderResponseDTO updateStatus(Long workorderId, WorkorderStatusDTO dto);
 
     void deleteWorkorder(Long workorderId);

@@ -25,13 +25,11 @@ public class Invoice {
     @Column(name = "invoice_id")
     private Long invoiceId;
 
-    // 1:1 with JobCard -- one invoice per job card
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_id", nullable = false, unique = true)
     private JobCard jobCard;
 
-    // These are snapshot values computed at generation time --
-    // never recalculated live even if part prices change later
     @Column(name = "parts_cost", precision = 10, scale = 2)
     private BigDecimal partsCost;
 

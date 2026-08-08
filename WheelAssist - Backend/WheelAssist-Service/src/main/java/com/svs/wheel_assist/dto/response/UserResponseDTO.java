@@ -20,11 +20,10 @@ public class UserResponseDTO {
     private String email;
     private Role role;
 
-    // Present only when role = MECHANIC, null otherwise --
+
     // frontend checks role first, then reads these if relevant
     private String experience;
     private String specialization;
 
-    // Never include password here -- this DTO is what goes back
-    // to the client, password stays server-side only
+
 }

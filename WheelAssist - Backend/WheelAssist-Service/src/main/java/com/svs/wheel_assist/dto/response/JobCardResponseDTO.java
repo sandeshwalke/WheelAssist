@@ -19,7 +19,7 @@ public class JobCardResponseDTO {
     private Long jobId;
     private Long workorderId;
 
-    // Flattened context so the frontend doesn't need a second call
+
     // just to show which vehicle/mechanic this job card belongs to
     private String vehiclePlate;
     private String mechanicName;
@@ -27,7 +27,6 @@ public class JobCardResponseDTO {
     private String workDone;
     private BigDecimal estimatedCost;
 
-    // Parts included inline -- this is the "single sheet" view
     // from the original requirement (job card + parts together)
     private List<PartResponseDTO> parts;
 }

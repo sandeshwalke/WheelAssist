@@ -22,7 +22,6 @@ public class Vehicle {
     @Column(name = "vehicle_id")
     private Long vehicleId;
 
-    // Owns relationship: many vehicles belong to one user
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

@@ -11,11 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Internal-only controller. Not called by the frontend, not called
-// by any logged-in user -- only payment-service calls this, after
-// it has verified a Razorpay signature and recorded a successful
-// payment. Protected by InternalApiKeyFilter, not JWT (there's no
-// user token in this call at all).
+// Internal-only controller. Not called by the frontend, not called by any logged-in user -- only payment-service calls this,
 @RestController
 @RequestMapping("/internal/invoices")
 @RequiredArgsConstructor

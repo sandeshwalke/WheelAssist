@@ -249,6 +249,66 @@ public class EmailServiceImpl implements EmailService {
                 + "</html>";
     }
 
+    @Override
+    @Async
+    public void sendPasswordResetEmail(String toEmail, String userName, String otp) {
+        try {
+            String htmlBody = buildPasswordResetHtml(userName, otp);
+
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromEmail);
+            helper.setTo(toEmail);
+            helper.setSubject("WheelAssist — Your Password Reset OTP");
+            helper.setText(htmlBody, true);
+
+            mailSender.send(message);
+            log.info("Password reset OTP email sent to {}", toEmail);
+        } catch (Exception e) {
+            log.warn("Failed to send password reset email to {}: {}", toEmail, e.getMessage());
+        }
+    }
+
+    private String buildPasswordResetHtml(String userName, String otp) {
+        String safeName = escapeHtml(userName != null ? userName : "User");
+        return "<!DOCTYPE html>"
+                + "<html>"
+                + "<head><meta charset=\"UTF-8\"><title>Password Reset OTP</title></head>"
+                + "<body style=\"margin:0;padding:20px;background-color:#0F172A;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;\">"
+                + "<div style=\"max-width:520px;margin:0 auto;background-color:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 20px 25px -5px rgba(0,0,0,0.3);\">"
+
+                // Header
+                + "<div style=\"background-color:#0F172A;padding:24px 32px;text-align:center;\">"
+                + "  <div style=\"display:inline-block;background-color:#EA580C;width:44px;height:44px;border-radius:10px;line-height:44px;text-align:center;font-size:22px;margin-bottom:12px;\">&#128274;</div>"
+                + "  <h1 style=\"margin:0;font-size:22px;font-weight:800;color:#FFFFFF;letter-spacing:-0.5px;\">Wheel<span style=\"color:#EA580C;\">Assist</span></h1>"
+                + "  <p style=\"margin:4px 0 0 0;font-size:13px;color:#94A3B8;\">Password Reset Request</p>"
+                + "</div>"
+
+                // Body
+                + "<div style=\"padding:32px;\">"
+                + "  <p style=\"margin:0 0 8px 0;font-size:15px;color:#0F172A;\">Hi <strong>" + safeName + "</strong>,</p>"
+                + "  <p style=\"margin:0 0 24px 0;font-size:14px;color:#475569;line-height:1.6;\">We received a request to reset your WheelAssist password. Use the OTP below to set a new password. This code is valid for <strong>15 minutes</strong>.</p>"
+
+                // OTP Box
+                + "  <div style=\"background-color:#F8FAFC;border:2px dashed #EA580C;border-radius:12px;padding:24px;text-align:center;margin-bottom:24px;\">"
+                + "    <p style=\"margin:0 0 8px 0;font-size:12px;font-weight:700;color:#64748B;letter-spacing:1px;text-transform:uppercase;\">Your One-Time Password</p>"
+                + "    <div style=\"font-size:42px;font-weight:900;letter-spacing:12px;color:#EA580C;font-family:monospace;\">" + otp + "</div>"
+                + "  </div>"
+
+                + "  <p style=\"margin:0 0 6px 0;font-size:13px;color:#64748B;\">&#9201; Expires in 15 minutes.</p>"
+                + "  <p style=\"margin:0;font-size:13px;color:#64748B;\">If you did not request this, you can safely ignore this email. Your password will remain unchanged.</p>"
+                + "</div>"
+
+                // Footer
+                + "<div style=\"background-color:#F8FAFC;padding:16px 32px;border-top:1px solid #E2E8F0;text-align:center;color:#94A3B8;font-size:12px;\">"
+                + "  &copy; WheelAssist Authorized Service Network. Do not share this OTP with anyone."
+                + "</div>"
+
+                + "</div>"
+                + "</body>"
+                + "</html>";
+    }
+
     private String escapeHtml(String input) {
         if (input == null) return "";
         return input.replace("&", "&amp;")

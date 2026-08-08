@@ -21,8 +21,7 @@ public class InvoiceResponseDTO {
     private Long jobId;
     private Long workorderId;
 
-    // Flattened context for a self-contained PDF/receipt --
-    // frontend shouldn't need extra calls just to render this
+
     private String ownerName;
     private String vehiclePlate;
     private String mechanicName;

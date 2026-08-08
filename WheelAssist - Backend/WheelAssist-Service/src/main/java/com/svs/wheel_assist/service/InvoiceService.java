@@ -8,10 +8,9 @@ import java.util.List;
 public interface InvoiceService {
 
     // Only the job card's assigned mechanic can generate the invoice,
-    // and only once the workorder is COMPLETED
+
     InvoiceResponseDTO generateInvoice(InvoiceDTO dto);
 
-    // Owner (customer) or assigned mechanic can view
     InvoiceResponseDTO getInvoiceById(Long invoiceId);
 
     InvoiceResponseDTO getInvoiceByJobCard(Long jobId);

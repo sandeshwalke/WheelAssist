@@ -47,6 +47,7 @@ public class SecurityConfig {
                         // internal API key filter below, not user login.
                         .requestMatchers("/api/payments/create-order").permitAll()
                         .requestMatchers("/api/payments/verify").permitAll()
+                        .requestMatchers("/internal/**").permitAll()
                         .requestMatchers("/error").permitAll()
 
                         .anyRequest().authenticated()

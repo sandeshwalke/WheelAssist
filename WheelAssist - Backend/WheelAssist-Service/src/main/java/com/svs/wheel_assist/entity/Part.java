@@ -23,7 +23,6 @@ public class Part {
     @Column(name = "part_id")
     private Long partId;
 
-    // Contains relationship: many parts belong to one job card
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "job_id", nullable = false)
     private JobCard jobCard;

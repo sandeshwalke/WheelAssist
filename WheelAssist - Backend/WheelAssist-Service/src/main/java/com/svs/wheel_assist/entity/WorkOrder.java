@@ -25,12 +25,10 @@ public class WorkOrder {
     @Column(name = "workorder_id")
     private Long workorderId;
 
-    // No direct User FK here -- owner is reached via vehicle.getUser()
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_id", nullable = false)
     private Vehicle vehicle;
 
-    // Nullable: unassigned until a mechanic picks it up
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mechanic_id")
     private Mechanic mechanic;

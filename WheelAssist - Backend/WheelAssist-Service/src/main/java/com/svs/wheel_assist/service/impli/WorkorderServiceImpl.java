@@ -13,7 +13,7 @@ import com.svs.wheel_assist.repo.InvoiceRepository;
 import com.svs.wheel_assist.repo.JobCardRepository;
 import com.svs.wheel_assist.repo.MechanicRepository;
 import com.svs.wheel_assist.repo.PartRepository;
-import com.svs.wheel_assist.repo.PaymentRepository;
+import com.svs.wheel_assist.client.PaymentServiceClient;
 import com.svs.wheel_assist.repo.UserRepository;
 import com.svs.wheel_assist.repo.VehicleRepository;
 import com.svs.wheel_assist.repo.WorkorderRepository;
@@ -39,7 +39,7 @@ public class WorkorderServiceImpl implements WorkorderService {
     private final JobCardRepository jobCardRepository;
     private final PartRepository partRepository;
     private final InvoiceRepository invoiceRepository;
-    private final PaymentRepository paymentRepository;
+    private final PaymentServiceClient paymentServiceClient;
 
     @Override
     @Transactional
@@ -206,7 +206,7 @@ public class WorkorderServiceImpl implements WorkorderService {
         // (Payments must go before Invoice -- Payments hold FK to invoices.invoice_id)
         jobCardRepository.findByWorkorderWorkorderId(workorderId).ifPresent(jobCard -> {
             invoiceRepository.findByJobCardJobId(jobCard.getJobId()).ifPresent(invoice -> {
-                paymentRepository.deleteAll(paymentRepository.findByInvoiceInvoiceId(invoice.getInvoiceId()));
+                paymentServiceClient.deleteByInvoiceId(invoice.getInvoiceId());
                 invoiceRepository.delete(invoice);
             });
             partRepository.deleteAll(partRepository.findByJobCardJobId(jobCard.getJobId()));

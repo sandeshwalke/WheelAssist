@@ -21,10 +21,8 @@ public class InternalApiKeyFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        // Only lock down internal callback routes -- everything else
-        // (the normal customer/mechanic-facing API) passes through
-        // this filter untouched and is handled by the existing
-        // JwtAuthFilter/SecurityConfig rules instead.
+        // Only lock down internal callback routes -- everything else(the normal customer/mechanic-facing API) passes through
+
         if (request.getRequestURI().startsWith("/internal/")) {
             String providedKey = request.getHeader("X-Internal-Api-Key");
 

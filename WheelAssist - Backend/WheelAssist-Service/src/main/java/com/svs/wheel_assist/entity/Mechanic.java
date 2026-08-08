@@ -21,7 +21,6 @@ public class Mechanic {
     @Column(name = "mechanic_id")
     private Long mechanicId;
 
-    // 1:1 with User -- unique enforces one mechanic profile per user
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
