@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -148,5 +149,14 @@ public class PaymentServiceImpl implements PaymentService {
         org.springframework.http.HttpEntity<Void> entity = new org.springframework.http.HttpEntity<>(headers);
 
         restTemplate.postForEntity(url, entity, Void.class);
+    }
+
+    @Override
+    @Transactional
+    public void deleteByInvoiceId(Long invoiceId) {
+        List<Payment> payments = paymentRepository.findByInvoiceId(invoiceId);
+        if (!payments.isEmpty()) {
+            paymentRepository.deleteAll(payments);
+        }
     }
 }

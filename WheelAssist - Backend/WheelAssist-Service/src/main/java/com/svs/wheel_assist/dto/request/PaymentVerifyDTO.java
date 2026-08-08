@@ -2,17 +2,11 @@ package com.svs.wheel_assist.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.validation.constraints.Positive;
+import lombok.*;
 
-// The three razorpay* fields are exactly what Razorpay's
-// checkout.js hands back to the frontend after a successful
-// payment. invoiceId is added by us so the backend knows which
-// invoice this payment belongs to, without needing to parse it
-// back out of Razorpay's opaque order id.
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,6 +16,13 @@ public class PaymentVerifyDTO {
 
     @NotNull(message = "Invoice id is required")
     private Long invoiceId;
+
+    // Amount is looked up by WheelAssist and injected before forwarding
+    // to Payment-Service, so the frontend doesn't need to send it.
+    // We include it here so WheelAssist can set it before proxying.
+    @NotNull(message = "Amount is required")
+    @Positive(message = "Amount must be positive")
+    private BigDecimal amount;
 
     @NotBlank(message = "Razorpay order id is required")
     private String razorpayOrderId;
