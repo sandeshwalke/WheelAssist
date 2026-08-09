@@ -1,6 +1,7 @@
 package com.svs.wheel_assist.exception;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -53,6 +54,21 @@ public class GlobalExceptionHandler {
         body.put("status", HttpStatus.CONFLICT.value());
         body.put("error", "Conflict");
         body.put("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    // Defense-in-depth: any DB-level unique/foreign-key constraint violation that
+    // slips past application-level checks (e.g. a race between a check and an insert)
+    // lands here instead of the generic 500 handler below. Deliberately does NOT
+    // include ex.getMessage(), since that carries the raw SQL statement, table and
+    // constraint names -- fine for server logs, not something to hand to the client.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.CONFLICT.value());
+        body.put("error", "Conflict");
+        body.put("message", "This record already exists or conflicts with existing data.");
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
