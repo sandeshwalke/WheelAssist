@@ -35,10 +35,14 @@ public class EmailServiceImpl implements EmailService {
     @Value("${spring.mail.username:wheelassist.service@gmail.com}")
     private String fromEmail;
 
+    @Value("${app.mail.admin-alert-to:${spring.mail.username:wheelassist.service@gmail.com}}")
+    private String adminAlertEmail;
+
     @Override
     @Async
     @Transactional(readOnly = true)
     public void sendInvoicePaidEmail(Long invoiceId) {
+        String recipientEmail = null;
         try {
             Invoice invoice = invoiceRepository.findById(invoiceId).orElse(null);
             if (invoice == null) {
@@ -65,7 +69,7 @@ public class EmailServiceImpl implements EmailService {
             }
 
             User customer = vehicle.getUser();
-            String recipientEmail = customer.getEmail();
+            recipientEmail = customer.getEmail();
             if (recipientEmail == null || recipientEmail.isBlank()) {
                 log.warn("Cannot send invoice email: Customer email is empty for user id {}", customer.getUserId());
                 return;
@@ -87,6 +91,11 @@ public class EmailServiceImpl implements EmailService {
 
         } catch (Exception e) {
             log.warn("Failed to send paid tax invoice email for invoice #{}: {}", invoiceId, e.getMessage());
+            notifyAdminOfFailure(
+                    "Invoice email (invoiceId=" + invoiceId + ")",
+                    recipientEmail != null ? recipientEmail : "unresolved (failed before recipient was determined)",
+                    e.getMessage()
+            );
         }
     }
 
@@ -145,7 +154,7 @@ public class EmailServiceImpl implements EmailService {
                 + "</head>"
                 + "<body style=\"margin: 0; padding: 20px; background-color: #0F172A; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\">"
                 + "<div style=\"max-width: 680px; margin: 0 auto; background-color: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);\">"
-                
+
                 // Header Banner
                 + "<div style=\"background-color: #0F172A; padding: 24px 32px; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between;\">"
                 + "  <div>"
@@ -266,6 +275,7 @@ public class EmailServiceImpl implements EmailService {
             log.info("Password reset OTP email sent to {}", toEmail);
         } catch (Exception e) {
             log.warn("Failed to send password reset email to {}: {}", toEmail, e.getMessage());
+            notifyAdminOfFailure("Password reset OTP email", toEmail, e.getMessage());
         }
     }
 
@@ -316,5 +326,37 @@ public class EmailServiceImpl implements EmailService {
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;")
                 .replace("'", "&#39;");
+    }
+
+    // Best-effort alert to an admin/ops mailbox when an outgoing email (invoice or OTP) fails to send.
+    private void notifyAdminOfFailure(String context, String intendedRecipient, String errorMessage) {
+        if (adminAlertEmail == null || adminAlertEmail.isBlank()) {
+            return;
+        }
+        try {
+            String subject = "[WheelAssist ALERT] Email delivery failed — " + context;
+            String body = "<p>An outgoing email failed to send and was <b>not</b> delivered.</p>"
+                    + "<ul>"
+                    + "<li><b>Context:</b> " + escapeHtml(context) + "</li>"
+                    + "<li><b>Intended recipient:</b> " + escapeHtml(intendedRecipient) + "</li>"
+                    + "<li><b>Error:</b> " + escapeHtml(errorMessage != null ? errorMessage : "unknown") + "</li>"
+                    + "<li><b>Time:</b> " + java.time.LocalDateTime.now() + "</li>"
+                    + "</ul>"
+                    + "<p>This was a send-time failure only. If the mail server accepted the message and it "
+                    + "bounced afterward, this alert will not fire — bounces aren't visible to the app.</p>";
+
+            MimeMessage alert = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(alert, true, "UTF-8");
+            helper.setFrom(fromEmail);
+            helper.setTo(adminAlertEmail);
+            helper.setSubject(subject);
+            helper.setText(body, true);
+            mailSender.send(alert);
+
+            log.info("Admin failure alert sent to {} for: {}", adminAlertEmail, context);
+        } catch (Exception alertFailure) {
+            log.error("Could not send admin failure alert either (context: {}). Original error: {}. Alert error: {}",
+                    context, errorMessage, alertFailure.getMessage());
+        }
     }
 }
