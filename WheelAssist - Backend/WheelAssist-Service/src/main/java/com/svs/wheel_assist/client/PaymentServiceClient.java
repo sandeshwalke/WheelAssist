@@ -59,8 +59,6 @@ public class PaymentServiceClient {
 
         return restTemplate.postForObject(url, entity, PaymentResponseDTO.class);
     }
-
-
     public void deleteByInvoiceId(Long invoiceId) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("X-Internal-Api-Key", apiKey);
@@ -68,10 +66,13 @@ public class PaymentServiceClient {
 
         String url = baseUrl + "/internal/payments/by-invoice/" + invoiceId;
 
-        try {
+        try
+        {
             restTemplate.exchange(url, HttpMethod.DELETE, entity, Void.class);
-        } catch (HttpClientErrorException.NotFound e) {
-            // 404 means no payments exist for this invoice -- that's fine, nothing to delete.
+        }
+        catch (HttpClientErrorException.NotFound e) // 404 means no payments exist for this invoice
+        {
+
         }
     }
 }
