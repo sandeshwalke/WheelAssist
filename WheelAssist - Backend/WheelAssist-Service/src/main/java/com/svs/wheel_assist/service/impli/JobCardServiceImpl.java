@@ -15,6 +15,7 @@ import com.svs.wheel_assist.repo.WorkorderRepository;
 import com.svs.wheel_assist.service.JobCardService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -58,7 +59,18 @@ public class JobCardServiceImpl implements JobCardService {
                 .workDone("")
                 .build();
 
-        jobCard = jobCardRepository.save(jobCard);
+        try {
+            jobCard = jobCardRepository.save(jobCard);
+        } catch (DataIntegrityViolationException e) {
+            // Two concurrent requests can both pass the existsBy... check above before
+            // either commits (e.g. React StrictMode double-invoking an effect, a double
+            // click, or two open tabs). The DB's unique constraint on workorder_id is the
+            // real safety net here -- when it trips, treat this as a "get" instead of an
+            // error: return the job card the other request just created, so the caller
+            // gets a normal 201/200 with real data instead of a raw SQL 500.
+            jobCard = jobCardRepository.findByWorkorderWorkorderId(dto.getWorkorderId())
+                    .orElseThrow(() -> e);
+        }
         return toResponseDTO(jobCard);
     }
 
@@ -70,7 +82,7 @@ public class JobCardServiceImpl implements JobCardService {
     }
 
     @Override
-    public JobCardResponseDTO getJobCardByWorkorder (Long workorderId) 
+    public JobCardResponseDTO getJobCardByWorkorder (Long workorderId)
     {
         JobCard jobCard = jobCardRepository.findByWorkorderWorkorderId(workorderId)
                 .orElseThrow(() -> new EntityNotFoundException("No job card found here for workorder id: " + workorderId));
