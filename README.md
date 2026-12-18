@@ -4,7 +4,7 @@ A full-stack vehicle service management platform that digitizes the complete veh
 
 ## 🚀 Live Demo
 
-**[Launch WheelAssist](http://13.207.1.92:8080/)**
+**[Launch WheelAssist](http://65.2.180.227:8080/)**
 
 Deployed on AWS EC2 with a cloud-hosted MySQL database.
 
