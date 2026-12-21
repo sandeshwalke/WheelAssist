@@ -9,8 +9,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ForgotPasswordDTO {
-
+public class ForgotPasswordDTO
+{
     @NotBlank(message = "Email is required")
     @Email(message = "Must be a valid email address")
     private String email;

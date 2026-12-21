@@ -25,7 +25,8 @@ public class PaymentController {
         return ResponseEntity.ok(paymentService.createOrder(request));
     }
 
-    // Step 2: frontend calls this after Razorpay's popup returns a
+    // Step 2: frontend calls this after Razorpay's po
+    // pup returns a
     // successful payment, with the three razorpay fields plus the
     // invoiceId/amount it already has from step 1
     @PostMapping("/verify")
